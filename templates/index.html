@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictive Maintenance System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef2f7;
+    color: #1f2937;
+    line-height: 1.5;
+  }
+  header {
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 25px 20px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 15px;
+    color: #dbeafe;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 15px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 25px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+  }
+  .card-header {
+    background: #1d4ed8;
+    color: #ffffff;
+    padding: 14px 20px;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-header .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.18);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .card-body {
+    padding: 22px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 800px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 500px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+  .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #f9fafb;
+    color: #111827;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #1d4ed8;
+    background: #ffffff;
+  }
+  .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .btn {
+    flex: 1;
+    min-width: 160px;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .btn-healthy { background: #16a34a; }
+  .btn-warning { background: #ea580c; }
+  .btn-critical { background: #dc2626; }
+  .btn-predict { background: #1d4ed8; }
+  .btn:hover { opacity: 0.92; }
+
+  .result-card {
+    border-left: 6px solid #1d4ed8;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 15px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-label {
+    font-weight: 600;
+    color: #4b5563;
+  }
+  .result-value {
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .error-card {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 6px solid #dc2626;
+    border-radius: 10px;
+    padding: 18px 22px;
+    color: #991b1b;
+    font-weight: 600;
+    margin-bottom: 25px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #6b7280;
+    font-size: 13px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 10px;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1d4ed8;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ============ Root Cause Analysis ============ */
+  .rca-card { border-left: 6px solid #ea580c; }
+
+  .rca-empty {
+    padding: 10px 4px;
+    color: #16a34a;
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .rca-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .rca-table th {
+    text-align: left;
+    background: #f8fafc;
+    color: #374151;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 10px 12px;
+    border-bottom: 2px solid #e5e7eb;
+  }
+  .rca-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+  }
+  .rca-table tr:last-child td { border-bottom: none; }
+
+  .rca-param {
+    font-weight: 700;
+    color: #1f2937;
+  }
+  .rca-value {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rca-issue {
+    color: #4b5563;
+    font-size: 13.5px;
+  }
+  .rca-action {
+    color: #1d4ed8;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .pill-critical { background: #dc2626; }
+  .pill-warning { background: #ea580c; }
+  .pill-high { background: #b91c1c; }
+  .pill-medium { background: #d97706; }
+
+  .timeframe-tag {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #7c2d12;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* ============ Maintenance Log Risk ============ */
+  .maint-card { border-left: 6px solid #7c3aed; }
+  .maint-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #faf5ff;
+    border: 1px solid #e9d5ff;
+  }
+  .maint-risk-level {
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .maint-risk-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b21a8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .maint-notes {
+    list-style: none;
+  }
+  .maint-notes li {
+    padding: 9px 0 9px 26px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: #374151;
+    position: relative;
+  }
+  .maint-notes li:last-child { border-bottom: none; }
+  .maint-notes li::before {
+    content: "\25B8";
+    position: absolute;
+    left: 4px;
+    color: #7c3aed;
+    font-weight: 700;
+  }
+  .maint-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 16px;
+  }
+  @media (max-width: 600px) {
+    .maint-stats { grid-template-columns: 1fr; }
+  }
+  .maint-stat {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .maint-stat .num {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1f2937;
+  }
+  .maint-stat .lbl {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .overall-timeframe {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #374151;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .overall-timeframe b { color: #1d4ed8; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Predictive Maintenance System</h1>
+  <p>Industrial Equipment Health Prediction &amp; Root Cause Analysis</p>
+</header>
+
+<div class="container">
+
+  {% if error %}
+  <div class="error-card">
+    Error: {{ error }}
+  </div>
+  {% endif %}
+
+  {% if result %}
+  <div class="card result-card">
+    <div class="card-header">Prediction Result</div>
+    <div class="card-body">
+      <div class="result-row">
+        <span class="result-label">Prediction Status</span>
+        <span class="result-value" style="color: {{ color }}">{{ status }}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Confidence</span>
+        <span class="result-value">{{ confidence }}%</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Recommendation</span>
+        <span class="result-value">{{ recommendation }}</span>
+      </div>
+      <div class="overall-timeframe">
+        <b>Estimated Risk Window:</b> {{ risk_timeframe }}
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ROOT CAUSE ANALYSIS ============ -->
+  <div class="card rca-card">
+    <div class="card-header">
+      Root Cause Analysis
+      <span class="badge">{{ root_causes|length }} issue(s) found</span>
+    </div>
+    <div class="card-body">
+      {% if root_causes and root_causes|length > 0 %}
+      <table class="rca-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Parameter</th>
+            <th>Reading</th>
+            <th>Normal Range</th>
+            <th>Why It's Happening</th>
+            <th>Recommended Action</th>
+            <th>Risk Window</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in root_causes %}
+          <tr>
+            <td>
+              {% if f.severity == "Critical" %}
+                <span class="pill pill-critical">Critical</span>
+              {% else %}
+                <span class="pill pill-warning">Warning</span>
+              {% endif %}
+              <br>
+              {% if f.priority == "High" %}
+                <span class="pill pill-high" style="margin-top:6px;">High Priority</span>
+              {% else %}
+                <span class="pill pill-medium" style="margin-top:6px;">Medium Priority</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="rca-param">{{ f.parameter }}</div>
+              <div style="font-size:12px;color:#6b7280;">{{ f.category }}</div>
+            </td>
+            <td class="rca-value">{{ f.value }} {{ f.unit }}</td>
+            <td>{{ f.normal_range }} {{ f.unit }}</td>
+            <td class="rca-issue">{{ f.issue }}</td>
+            <td class="rca-action">{{ f.action }}</td>
+            <td><span class="timeframe-tag">{{ f.timeframe }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="rca-empty">✔ No abnormal parameters detected. All readings are within healthy range.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ============ MAINTENANCE LOG RISK ASSESSMENT ============ -->
+  <div class="card maint-card">
+    <div class="card-header">
+      Maintenance Log Risk Assessment
+      <span class="badge">{{ maintenance_risk.level }} Risk</span>
+    </div>
+    <div class="card-body">
+      <div class="maint-summary">
+        <div class="maint-risk-level" style="color: {{ maintenance_risk.color }}">{{ maintenance_risk.level }}</div>
+        <div>
+          <div class="maint-risk-label">Overall Maintenance-Based Risk</div>
+          <div style="font-size:13px;color:#6b7280;">Derived from equipment age, days since last service and prior failure history.</div>
+        </div>
+      </div>
+
+      <ul class="maint-notes">
+        {% for note in maintenance_risk.notes %}
+        <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="maint-stats">
+        <div class="maint-stat">
+          <div class="num">{{ maintenance_risk.days_since_maintenance|int }}</div>
+          <div class="lbl">Days Since Maintenance</div>
+        </div>
+        <div class="maint-stat">
+          <div class="num">{{ maintenance_risk.previous_failures|int }}</div>
+          <div class="lbl">Previous Failures</div>
+        </div>
+        <div class="maint-stat">
+          <div class="num">{{ maintenance_risk.equipment_age|int }}</div>
+          <div class="lbl">Equipment Age (days)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <form action="/predict" method="POST">
+    <div class="card">
+      <div class="card-header">Sensor &amp; Equipment Parameters</div>
+      <div class="card-body">
+
+        <div class="section-title">Gas &amp; Emission Sensors</div>
+        <div class="grid">
+          <div class="form-group">
+            <label for="NOx_ppm">NOx (ppm)</label>
+            <input type="number" step="any" id="NOx_ppm" name="NOx_ppm" placeholder="e.g. 40">
+          </div>
+          <div class="form-group">
+            <label for="SOx_ppm">SOx (ppm)</label>
+            <input type="number" step="any" id="SOx_ppm" name="SOx_ppm" placeholder="e.g. 20">
+          </div>
+          <div class="form-group">
+            <label for="CO_ppm">CO (ppm)</label>
+            <input type="number" step="any" id="CO_ppm" name="CO_ppm" placeholder="e.g. 10">
+          </div>
+          <div class="form-group">
+            <label for="CO2_ppm">CO2 (ppm)</label>
+            <input type="number" step="any" id="CO2_ppm" name="CO2_ppm" placeholder="e.g. 450">
+          </div>
+          <div class="form-group">
+            <label for="H2S_ppm">H2S (ppm)</label>
+            <input type="number" step="any" id="H2S_ppm" name="H2S_ppm" placeholder="e.g. 5">
+          </div>
+          <div class="form-group">
+            <label for="NH3_ppm">NH3 (ppm)</label>
+            <input type="number" step="any" id="NH3_ppm" name="NH3_ppm" placeholder="e.g. 8">
+          </div>
+          <div class="form-group">
+            <label for="PM2_5_ugm3">PM2.5 (ug/m3)</label>
+            <input type="number" step="any" id="PM2_5_ugm3" name="PM2_5_ugm3" placeholder="e.g. 30">
+          </div>
+          <div class="form-group">
+            <label for="PM10_ugm3">PM10 (ug/m3)</label>
+            <input type="number" step="any" id="PM10_ugm3" name="PM10_ugm3" placeholder="e.g. 50">
+          </div>
+        </div>
+
+        <br>
+        <div class="section-title">Environmental Conditions</div>
+        <div class="grid">
+          <div class="form-group">
+            <label for="Temperature_C">Temperature (°C)</label>
+            <input type="number" step="any" id="Temperature_C" name="Temperature_C" placeholder="e.g. 35">
+          </div>
+          <div class="form-group">
+            <label for="Humidity_pct">Humidity (%)</label>
+            <input type="number" step="any" id="Humidity_pct" name="Humidity_pct" placeholder="e.g. 45">
+          </div>
+          <div class="form-group">
+            <label for="AmbientTemperature_C">Ambient Temperature (°C)</label>
+            <input type="number" step="any" id="AmbientTemperature_C" name="AmbientTemperature_C" placeholder="e.g. 30">
+          </div>
+        </div>
+
+        <br>
+        <div class="section-title">Mechanical &amp; Electrical Parameters</div>
+        <div class="grid">
+          <div class="form-group">
+            <label for="Pressure_bar">Pressure (bar)</label>
+            <input type="number" step="any" id="Pressure_bar" name="Pressure_bar" placeholder="e.g. 5.5">
+          </div>
+          <div class="form-group">
+            <label for="Vibration_mms">Vibration (mm/s)</label>
+            <input type="number" step="any" id="Vibration_mms" name="Vibration_mms" placeholder="e.g. 2.5">
+          </div>
+          <div class="form-group">
+            <label for="MotorCurrent_A">Motor Current (A)</label>
+            <input type="number" step="any" id="MotorCurrent_A" name="MotorCurrent_A" placeholder="e.g. 12">
+          </div>
+          <div class="form-group">
+            <label for="Voltage_V">Voltage (V)</label>
+            <input type="number" step="any" id="Voltage_V" name="Voltage_V" placeholder="e.g. 230">
+          </div>
+          <div class="form-group">
+            <label for="RPM">RPM</label>
+            <input type="number" step="any" id="RPM" name="RPM" placeholder="e.g. 1450">
+          </div>
+          <div class="form-group">
+            <label for="OilTemperature_C">Oil Temperature (°C)</label>
+            <input type="number" step="any" id="OilTemperature_C" name="OilTemperature_C" placeholder="e.g. 60">
+          </div>
+          <div class="form-group">
+            <label for="FlowRate_Lmin">Flow Rate (L/min)</label>
+            <input type="number" step="any" id="FlowRate_Lmin" name="FlowRate_Lmin" placeholder="e.g. 100">
+          </div>
+        </div>
+
+        <br>
+        <div class="section-title">Maintenance &amp; Equipment History</div>
+        <div class="grid">
+          <div class="form-group">
+            <label for="EquipmentAge_days">Equipment Age (days)</label>
+            <input type="number" step="any" id="EquipmentAge_days" name="EquipmentAge_days" placeholder="e.g. 365">
+          </div>
+          <div class="form-group">
+            <label for="DaysSinceMaintenance">Days Since Maintenance</label>
+            <input type="number" step="any" id="DaysSinceMaintenance" name="DaysSinceMaintenance" placeholder="e.g. 30">
+          </div>
+          <div class="form-group">
+            <label for="PreviousFailures">Previous Failures</label>
+            <input type="number" step="any" id="PreviousFailures" name="PreviousFailures" placeholder="e.g. 0">
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="btn btn-healthy" onclick="fillHealthy()">Healthy Values</button>
+          <button type="button" class="btn btn-warning" onclick="fillWarning()">Warning Values</button>
+          <button type="button" class="btn btn-critical" onclick="fillCritical()">Critical Values</button>
+          <button type="submit" class="btn btn-predict">Predict</button>
+        </div>
+
+      </div>
+    </div>
+  </form>
+
+</div>
+
+<footer>
+  Developed using Flask + XGBoost
+</footer>
+
+<script>
+  function fillValues(values) {
+    for (const key in values) {
+      const el = document.getElementsByName(key)[0];
+      if (el) el.value = values[key];
+    }
+  }
+
+  function fillHealthy() {
+    fillValues({
+      NOx_ppm: 20,
+      SOx_ppm: 8,
+      CO_ppm: 3,
+      CO2_ppm: 400,
+      H2S_ppm: 1,
+      NH3_ppm: 2,
+      PM2_5_ugm3: 12,
+      PM10_ugm3: 20,
+      Temperature_C: 28,
+      Humidity_pct: 40,
+      Pressure_bar: 5.0,
+      Vibration_mms: 1.2,
+      MotorCurrent_A: 8,
+      Voltage_V: 230,
+      RPM: 1450,
+      OilTemperature_C: 55,
+      FlowRate_Lmin: 100,
+      EquipmentAge_days: 200,
+      DaysSinceMaintenance: 10,
+      PreviousFailures: 0,
+      AmbientTemperature_C: 27
+    });
+  }
+
+  function fillWarning() {
+    fillValues({
+      NOx_ppm: 60,
+      SOx_ppm: 30,
+      CO_ppm: 15,
+      CO2_ppm: 700,
+      H2S_ppm: 8,
+      NH3_ppm: 12,
+      PM2_5_ugm3: 55,
+      PM10_ugm3: 80,
+      Temperature_C: 45,
+      Humidity_pct: 60,
+      Pressure_bar: 7.5,
+      Vibration_mms: 4.5,
+      MotorCurrent_A: 16,
+      Voltage_V: 245,
+      RPM: 1650,
+      OilTemperature_C: 80,
+      FlowRate_Lmin: 70,
+      EquipmentAge_days: 900,
+      DaysSinceMaintenance: 80,
+      PreviousFailures: 2,
+      AmbientTemperature_C: 38
+    });
+  }
+
+  function fillCritical() {
+    fillValues({
+      NOx_ppm: 120,
+      SOx_ppm: 65,
+      CO_ppm: 40,
+      CO2_ppm: 1200,
+      H2S_ppm: 20,
+      NH3_ppm: 25,
+      PM2_5_ugm3: 110,
+      PM10_ugm3: 160,
+      Temperature_C: 65,
+      Humidity_pct: 85,
+      Pressure_bar: 10.5,
+      Vibration_mms: 9.5,
+      MotorCurrent_A: 28,
+      Voltage_V: 260,
+      RPM: 1950,
+      OilTemperature_C: 110,
+      FlowRate_Lmin: 35,
+      EquipmentAge_days: 2200,
+      DaysSinceMaintenance: 200,
+      PreviousFailures: 6,
+      AmbientTemperature_C: 48
+    });
+  }
+</script>
+
+</body>
+</html>
